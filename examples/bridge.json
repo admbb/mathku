@@ -1,0 +1,142 @@
+[
+  {
+    "version": 1,
+    "session": "stage_a",
+    "generation": 1,
+    "seq": 1,
+    "direction": "toWeb",
+    "type": "loadScene",
+    "payload": {
+      "scene": {
+        "version": 1,
+        "id": "path_scene",
+        "source": {
+          "type": "commands",
+          "commands": [
+            "O=(0,0)",
+            "E=(8,0)",
+            "A=(0,3)",
+            "B=(8,3)",
+            "s=Segment(O,E)",
+            "P=Point(s)",
+            "f=Segment(A,P)",
+            "g=Segment(P,B)",
+            "d=Distance(A,P)+Distance(P,B)",
+            "M=(0,-3)",
+            "n=Segment(M,B)",
+            "h=Segment(M,P)"
+          ]
+        },
+        "bounds": {
+          "xmin": -2,
+          "xmax": 10,
+          "ymin": -4,
+          "ymax": 4
+        },
+        "parameters": [
+          {
+            "id": "x",
+            "label": "x_P",
+            "min": 0,
+            "max": 8,
+            "step": 0.01,
+            "initial": 2,
+            "binding": {
+              "kind": "pointOnHorizontal",
+              "name": "P",
+              "y": 0
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "id": "total",
+            "label": "PA+PB",
+            "object": "d",
+            "unit": "length"
+          }
+        ],
+        "layers": [
+          {
+            "level": 2,
+            "solutionId": "mirror",
+            "objects": [
+              "M",
+              "n",
+              "h"
+            ]
+          }
+        ],
+        "traces": [],
+        "alt": "O、E 是水平线段的左右端点，长度为 8。A、B 分别在 O、E 正上方 3 个单位。折线从 A 经线段上的 P 连到 B。"
+      },
+      "solutionId": "mirror",
+      "level": 0,
+      "values": [
+        {
+          "id": "x",
+          "value": 2
+        }
+      ]
+    }
+  },
+  {
+    "version": 1,
+    "session": "stage_a",
+    "generation": 1,
+    "seq": 1,
+    "direction": "toNative",
+    "type": "onReady",
+    "replyTo": 1,
+    "payload": {
+      "values": [
+        {
+          "id": "x",
+          "value": 2
+        }
+      ],
+      "metrics": [
+        {
+          "id": "total",
+          "value": 10.313755207963359
+        }
+      ]
+    }
+  },
+  {
+    "version": 1,
+    "session": "stage_a",
+    "generation": 1,
+    "seq": 2,
+    "direction": "toWeb",
+    "type": "setParamValue",
+    "payload": {
+      "id": "x",
+      "value": 4
+    }
+  },
+  {
+    "version": 1,
+    "session": "stage_a",
+    "generation": 1,
+    "seq": 2,
+    "direction": "toNative",
+    "type": "onParamChanged",
+    "replyTo": 2,
+    "payload": {
+      "origin": "native",
+      "values": [
+        {
+          "id": "x",
+          "value": 4
+        }
+      ],
+      "metrics": [
+        {
+          "id": "total",
+          "value": 10
+        }
+      ]
+    }
+  }
+]

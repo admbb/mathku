@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "kind": "deck",
+  "lineage": "teacher_demo",
+  "release": 1,
+  "files": [
+    {
+      "path": "content.json",
+      "bytes": 5990,
+      "sha256": "9298cecb3698b03ab06585307643d925b824f2ba046c7c1e7e3002149617f96e"
+    },
+    {
+      "path": "sources/catalog.json",
+      "bytes": 1015,
+      "sha256": "1e83ead48be20829258a0427deb8b3a4aefcbb3fee2af8fc68ee056e98f892b2"
+    },
+    {
+      "path": "sources/path.md",
+      "bytes": 3234,
+      "sha256": "9c6de45b29c099adaea61c0dca955a7e1b8e9de71d68618ec5ce6c89a6591e1c"
+    }
+  ]
+}

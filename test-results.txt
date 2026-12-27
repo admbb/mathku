@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: 原稿摘要保持不变
+ok 1 - 原稿摘要保持不变
+  ---
+  duration_ms: 2.0928
+  type: 'test'
+  ...
+# Subtest: 模块清单闭合、无环，业务核心不依赖适配器
+ok 2 - 模块清单闭合、无环，业务核心不依赖适配器
+  ---
+  duration_ms: 0.6334
+  type: 'test'
+  ...
+# Subtest: 文档与模块一致，验收用例共 40 个
+ok 3 - 文档与模块一致，验收用例共 40 个
+  ---
+  duration_ms: 0.7071
+  type: 'test'
+  ...
+# Subtest: 题包、分类树、前置关系与解法覆盖有效
+ok 4 - 题包、分类树、前置关系与解法覆盖有效
+  ---
+  duration_ms: 4.1316
+  type: 'test'
+  ...
+# Subtest: 拒绝悬空解法、循环前置、非法图层与越界初值
+ok 5 - 拒绝悬空解法、循环前置、非法图层与越界初值
+  ---
+  duration_ms: 7.9885
+  type: 'test'
+  ...
+# Subtest: 教师内容拒收学习记录及浏览字段
+ok 6 - 教师内容拒收学习记录及浏览字段
+  ---
+  duration_ms: 0.4681
+  type: 'test'
+  ...
+# Subtest: 题包清单与文件一一对应，摘要与字节数正确
+ok 7 - 题包清单与文件一一对应，摘要与字节数正确
+  ---
+  duration_ms: 2.7381
+  type: 'test'
+  ...
+# Subtest: 题包路径拒收穿越和私有分区，备份必须声明正确类型与父版本
+ok 8 - 题包路径拒收穿越和私有分区，备份必须声明正确类型与父版本
+  ---
+  duration_ms: 0.7114
+  type: 'test'
+  ...
+# Subtest: 三种建卡范围互斥，解法覆盖目标正确
+ok 9 - 三种建卡范围互斥，解法覆盖目标正确
+  ---
+  duration_ms: 1.5353
+  type: 'test'
+  ...
+# Subtest: 双向桥消息与题面一致，距离数值吻合，拒绝错误方向和协议
+ok 10 - 双向桥消息与题面一致，距离数值吻合，拒绝错误方向和协议
+  ---
+  duration_ms: 8.0298
+  type: 'test'
+  ...
+# Subtest: 公式基准 R(S,S)=0.9 且区间反解一致
+ok 11 - 公式基准 R(S,S)=0.9 且区间反解一致
+  ---
+  duration_ms: 0.3519
+  type: 'test'
+  ...
+# Subtest: 评分只接收三态，拒绝浏览路径、解法和提示层级字段
+ok 12 - 评分只接收三态，拒绝浏览路径、解法和提示层级字段
+  ---
+  duration_ms: 5.1276
+  type: 'test'
+  ...
+# Subtest: 当前档案同日三张卡，跨档案分离，重复建卡或悬空目标拒绝
+ok 13 - 当前档案同日三张卡，跨档案分离，重复建卡或悬空目标拒绝
+  ---
+  duration_ms: 4.8638
+  type: 'test'
+  ...
+# Subtest: 评分改动只涉及一张卡，重复 opID 与非法评分拒绝
+ok 14 - 评分改动只涉及一张卡，重复 opID 与非法评分拒绝
+  ---
+  duration_ms: 2.4416
+  type: 'test'
+  ...
+# Subtest: 撤销限定同卡且只能一次，原事件不可变
+ok 15 - 撤销限定同卡且只能一次，原事件不可变
+  ---
+  duration_ms: 2.8981
+  type: 'test'
+  ...
+# Subtest: 实质更新逐卡继承、待定、重学，旧记录和笔记仍指向旧修订
+ok 16 - 实质更新逐卡继承、待定、重学，旧记录和笔记仍指向旧修订
+  ---
+  duration_ms: 3.6177
+  type: 'test'
+  ...
+# Subtest: 当前周期缺失时提交失败，故障回滚无半条评分
+ok 17 - 当前周期缺失时提交失败，故障回滚无半条评分
+  ---
+  duration_ms: 3.1454
+  type: 'test'
+  ...
+# Subtest: 旧修订不可原位改写，暂停卡不能判定
+ok 18 - 旧修订不可原位改写，暂停卡不能判定
+  ---
+  duration_ms: 2.8365
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 297.402

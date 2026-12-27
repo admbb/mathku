@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathku.invalid/scene.schema.json",
+  "title": "几何场景 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "source",
+    "bounds",
+    "parameters",
+    "metrics",
+    "layers",
+    "traces",
+    "alt"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "commands"
+          ],
+          "properties": {
+            "type": {
+              "const": "commands"
+            },
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "asset"
+          ],
+          "properties": {
+            "type": {
+              "const": "ggb"
+            },
+            "asset": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "materialId",
+            "cachedAsset"
+          ],
+          "properties": {
+            "type": {
+              "const": "material"
+            },
+            "materialId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cachedAsset": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "xmin",
+        "xmax",
+        "ymin",
+        "ymax"
+      ],
+      "properties": {
+        "xmin": {
+          "type": "number"
+        },
+        "xmax": {
+          "type": "number"
+        },
+        "ymin": {
+          "type": "number"
+        },
+        "ymax": {
+          "type": "number"
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "min",
+          "max",
+          "step",
+          "initial",
+          "binding"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "initial": {
+            "type": "number"
+          },
+          "binding": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "name"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "number"
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][a-zA-Z0-9_]*$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "name",
+                  "y"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "pointOnHorizontal"
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][a-zA-Z0-9_]*$"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "object",
+          "unit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "object": {
+            "type": "string",
+            "pattern": "^[A-Za-z][a-zA-Z0-9_]*$"
+          },
+          "unit": {
+            "enum": [
+              "length",
+              "angleDeg",
+              "area",
+              "scalar"
+            ]
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "solutionId",
+          "objects"
+        ],
+        "properties": {
+          "level": {
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "solutionId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][a-zA-Z0-9_]*$"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "traces": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][a-zA-Z0-9_]*$"
+      },
+      "minItems": 0
+    },
+    "alt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "poster": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

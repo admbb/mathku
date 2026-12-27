@@ -1,0 +1,8 @@
+* text=auto eol=lf
+baseline/mathku-v1.0.md -text
+examples/content.json -text
+examples/deck/content.json -text
+*.mathku binary
+*.ggb binary
+*.png binary
+*.jpg binary

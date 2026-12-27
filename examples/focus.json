@@ -1,0 +1,34 @@
+[
+  {
+    "version": 1,
+    "profile": "learner_a",
+    "lineage": "teacher_demo",
+    "problemId": "path",
+    "revision": 1,
+    "focus": {
+      "kind": "whole"
+    }
+  },
+  {
+    "version": 1,
+    "profile": "learner_a",
+    "lineage": "teacher_demo",
+    "problemId": "path",
+    "revision": 1,
+    "focus": {
+      "kind": "part",
+      "partId": "p2"
+    }
+  },
+  {
+    "version": 1,
+    "profile": "learner_a",
+    "lineage": "teacher_demo",
+    "problemId": "path",
+    "revision": 1,
+    "focus": {
+      "kind": "solution",
+      "solutionId": "square"
+    }
+  }
+]

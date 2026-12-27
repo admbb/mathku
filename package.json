@@ -1,0 +1,16 @@
+{
+  "name": "mathku-architecture",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tests/assemble.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

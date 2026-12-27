@@ -1,0 +1,60 @@
+{
+  "lineage": "teacher_demo",
+  "release": 1,
+  "version": 1,
+  "categories": [
+    {
+      "id": "junior",
+      "axis": "stage",
+      "name": "初中"
+    },
+    {
+      "id": "book",
+      "axis": "chapter",
+      "name": "示例教材 · 八年级上"
+    },
+    {
+      "id": "ch1",
+      "axis": "chapter",
+      "name": "轴对称",
+      "parentId": "book"
+    },
+    {
+      "id": "distance_formula",
+      "axis": "knowledge",
+      "name": "两点间距离"
+    },
+    {
+      "id": "minimum",
+      "axis": "type",
+      "name": "动点最值"
+    },
+    {
+      "id": "reflection",
+      "axis": "method",
+      "name": "轴对称变换"
+    },
+    {
+      "id": "comparison",
+      "axis": "method",
+      "name": "作差比较"
+    }
+  ],
+  "decks": [
+    {
+      "id": "geometry",
+      "title": "动点最值",
+      "problemIds": [
+        "path"
+      ]
+    },
+    {
+      "id": "finals",
+      "title": "期末专题",
+      "problemIds": [
+        "path"
+      ]
+    }
+  ],
+  "retired": []
+}

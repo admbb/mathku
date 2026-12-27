@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "profile": "learner_a",
+  "cardId": "card_square",
+  "epoch": 1,
+  "revision": 1,
+  "attemptId": "attempt_a",
+  "expectedVersion": 0,
+  "opId": "op_a",
+  "rating": 2,
+  "occurredMs": 1798272000000
+}

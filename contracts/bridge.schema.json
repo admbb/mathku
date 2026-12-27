@@ -1,0 +1,668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathku.invalid/bridge.schema.json",
+  "title": "几何桥 v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toWeb"
+        },
+        "type": {
+          "const": "loadScene"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scene",
+            "solutionId",
+            "level",
+            "values"
+          ],
+          "properties": {
+            "scene": {
+              "$ref": "scene.schema.json"
+            },
+            "solutionId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "level": {
+              "enum": [
+                0,
+                1,
+                2
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "minItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toWeb"
+        },
+        "type": {
+          "const": "setScaffoldLayer"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "level",
+            "solutionId"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                0,
+                1,
+                2
+              ]
+            },
+            "solutionId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toWeb"
+        },
+        "type": {
+          "const": "setParamValue"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "value"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "value": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toWeb"
+        },
+        "type": {
+          "const": "setTracing"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "objects",
+            "enabled"
+          ],
+          "properties": {
+            "objects": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toWeb"
+        },
+        "type": {
+          "const": "resetView"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toWeb"
+        },
+        "type": {
+          "const": "dispose"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "replyTo",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toNative"
+        },
+        "type": {
+          "const": "onReady"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "values",
+            "metrics"
+          ],
+          "properties": {
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "minItems": 0
+            },
+            "metrics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "minItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toNative"
+        },
+        "type": {
+          "const": "onParamChanged"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "values",
+            "metrics",
+            "origin"
+          ],
+          "properties": {
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "minItems": 0
+            },
+            "metrics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "minItems": 0
+            },
+            "origin": {
+              "enum": [
+                "drag",
+                "native",
+                "playback"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "replyTo",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toNative"
+        },
+        "type": {
+          "const": "ack"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "session",
+        "generation",
+        "seq",
+        "direction",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "direction": {
+          "const": "toNative"
+        },
+        "type": {
+          "const": "onError"
+        },
+        "replyTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid",
+                "missing",
+                "timeout",
+                "unsupported",
+                "engine"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

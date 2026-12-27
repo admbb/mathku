@@ -1,0 +1,179 @@
+[
+  {
+    "name": "Model",
+    "dependencies": [],
+    "owns": "稳定 ID、题目与修订、学习目标、值类型和错误类型",
+    "forbidden": "框架、数据库记录、全局可变配置"
+  },
+  {
+    "name": "Scheduling",
+    "dependencies": [
+      "Model"
+    ],
+    "owns": "FSRS 计算、学习策略、当日队列与配额规则",
+    "forbidden": "SQL、系统时钟、屏幕状态"
+  },
+  {
+    "name": "Study",
+    "dependencies": [
+      "Model",
+      "Scheduling"
+    ],
+    "owns": "建卡、会话、判卡、撤销、改版选择，定义 StudyStore 事务端口",
+    "forbidden": "文件系统、界面与渲染器实例"
+  },
+  {
+    "name": "Publishing",
+    "dependencies": [
+      "Model"
+    ],
+    "owns": "制题草稿、题包校验、修订差异、目录与导入计划，定义 ContentStore、DraftProvider",
+    "forbidden": "个人表查询、网络实现"
+  },
+  {
+    "name": "Continuity",
+    "dependencies": [
+      "Model"
+    ],
+    "owns": "备份快照、差量链、恢复计划与传输端口",
+    "forbidden": "直接覆盖活库、凭据存储"
+  },
+  {
+    "name": "PresentationPorts",
+    "dependencies": [
+      "Model"
+    ],
+    "owns": "几何能力、公式排版、草稿和输入事件协议，渲染请求与返回值",
+    "forbidden": "具体厂商对象与业务写回"
+  },
+  {
+    "name": "SQLiteStore",
+    "dependencies": [
+      "Model",
+      "Study",
+      "Publishing",
+      "Continuity"
+    ],
+    "owns": "GRDB、事务、迁移、资源引用、历史和统计查询实现",
+    "forbidden": "决定排期、暴露 SQL 给界面"
+  },
+  {
+    "name": "FileExchange",
+    "dependencies": [
+      "Model",
+      "Publishing",
+      "Continuity"
+    ],
+    "owns": "Markdown、ZIP、JSON、文件提供者、WebDAV 适配",
+    "forbidden": "直接写活库、自动执行导入脚本"
+  },
+  {
+    "name": "LocalMath",
+    "dependencies": [
+      "PresentationPorts",
+      "Model"
+    ],
+    "owns": "KaTeX、本地字体、公式缓存与纯文本降级",
+    "forbidden": "几何引擎生命周期"
+  },
+  {
+    "name": "GeoGebraAdapter",
+    "dependencies": [
+      "PresentationPorts",
+      "Model"
+    ],
+    "owns": "可选离线 GGB 宿主、协议、监听、预热与回收",
+    "forbidden": "读取个人数据、决定提示解锁"
+  },
+  {
+    "name": "InkKit",
+    "dependencies": [
+      "PresentationPorts",
+      "Model"
+    ],
+    "owns": "PencilKit、分区命中、笔迹锚点与快照",
+    "forbidden": "判卡、题库修订"
+  },
+  {
+    "name": "DesignSystem",
+    "dependencies": [],
+    "owns": "字体、配色、布局断点、可访问性与公共控件",
+    "forbidden": "业务状态与库访问"
+  },
+  {
+    "name": "ReviewUI",
+    "dependencies": [
+      "DesignSystem",
+      "Model",
+      "Study",
+      "PresentationPorts"
+    ],
+    "owns": "复习舞台、关联对照、原生控制条与手势路由",
+    "forbidden": "直接计算 FSRS、直接持有厂商 API"
+  },
+  {
+    "name": "LibraryUI",
+    "dependencies": [
+      "DesignSystem",
+      "Model",
+      "Publishing",
+      "Study",
+      "PresentationPorts"
+    ],
+    "owns": "检索、题目阅读、选范围建卡、制题与发包",
+    "forbidden": "独立复制评分逻辑"
+  },
+  {
+    "name": "InsightsUI",
+    "dependencies": [
+      "DesignSystem",
+      "Model",
+      "Study"
+    ],
+    "owns": "学情、负荷、错因、复习记录与报表",
+    "forbidden": "修改历史、绕过个人资料范围"
+  },
+  {
+    "name": "SettingsUI",
+    "dependencies": [
+      "DesignSystem",
+      "Model",
+      "Study",
+      "Continuity"
+    ],
+    "owns": "学习偏好、个人资料、备份恢复、功能开关",
+    "forbidden": "保存明文密钥"
+  },
+  {
+    "name": "StaticDiagram",
+    "dependencies": [
+      "Model",
+      "PresentationPorts"
+    ],
+    "owns": "无图、静态图和替代文字，失效时保障阅读与评分",
+    "forbidden": "宣称具备动态能力"
+  },
+  {
+    "name": "MathkuApp",
+    "dependencies": [
+      "Model",
+      "Scheduling",
+      "Study",
+      "Publishing",
+      "Continuity",
+      "PresentationPorts",
+      "SQLiteStore",
+      "FileExchange",
+      "LocalMath",
+      "GeoGebraAdapter",
+      "InkKit",
+      "DesignSystem",
+      "ReviewUI",
+      "LibraryUI",
+      "InsightsUI",
+      "SettingsUI"
+    ],
+    "owns": "组装依赖，分发场景与系统事件，按构建配置选适配器",
+    "forbidden": "业务分支和跨模块全局单例"
+  }
+]
