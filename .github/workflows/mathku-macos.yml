@@ -31,8 +31,38 @@ jobs:
       - name: Build MathkuKit and run Swift tests
         run: |
           swift build --package-path Packages/MathkuKit 2>&1 | tee evidence/build.log
-          swift test --package-path Packages/MathkuKit --xunit-output "$PWD/evidence/tests.xml" 2>&1 | tee evidence/tests.log
-          test -s evidence/tests.xml
+          status=0
+          swift test --package-path Packages/MathkuKit --xunit-output "$PWD/evidence/swiftpm.xml" 2>&1 | tee evidence/tests.log || status=$?
+          # SwiftPM on Darwin may emit only the separate Swift Testing XML.
+          python3 - <<'PY'
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          log = Path("evidence/tests.log").read_text(encoding="utf-8")
+          cases = re.findall(
+              r"^Test Case '-\[(\S+) ([^\]]+)\]' (passed|failed|skipped) \(([\d.]+) seconds\)\.$",
+              log, re.M)
+          summary = re.search(
+              r"^Test Suite 'All tests' (passed|failed) at .+\n\s*Executed (\d+) tests?, "
+              r"with (?:\d+ tests? skipped and )?(\d+) failures?", log, re.M)
+          failed = sum(result == "failed" for _, _, result, _ in cases)
+          skipped = sum(result == "skipped" for _, _, result, _ in cases)
+          suite = ET.Element("testsuite", name="XCTest", tests=str(len(cases)),
+                             failures=str(failed), errors="0", skipped=str(skipped))
+          for cls, name, result, duration in cases:
+              case = ET.SubElement(suite, "testcase", classname=cls, name=name, time=duration)
+              if result == "failed":
+                  ET.SubElement(case, "failure", message="See tests.log")
+              elif result == "skipped":
+                  ET.SubElement(case, "skipped")
+          ET.ElementTree(suite).write("evidence/tests.xml", encoding="utf-8", xml_declaration=True)
+          if not summary or int(summary[2]) != len(cases) or len(cases) == skipped:
+              raise SystemExit("Missing, incomplete or empty XCTest results")
+          if failed or summary[1] != "passed" or int(summary[3]):
+              raise SystemExit("XCTest failures")
+          PY
+          exit "$status"
       - name: Compile unsigned simulator app
         if: success() || failure()
         run: |
