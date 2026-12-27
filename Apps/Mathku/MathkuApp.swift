@@ -92,7 +92,8 @@ struct MathkuApp: App {
     }
 
     func rate(_ rating: Rating) async {
-        guard let session, let attempt, active else { return }
+        guard let session, let attempt, !busy else { return }
+        guard active else { message = "窗口未激活或尚未达到前台 15 秒"; return }
         busy = true; defer { busy = false }
         let op = pending ?? (rating, StableID("op_" + UUID().uuidString.lowercased())!, Int64(Date().timeIntervalSince1970 * 1000))
         guard op.rating == rating else { message = "请重试上次评分"; return }
@@ -178,6 +179,7 @@ private struct ContentView: View {
                             Button("困难") { Task { await model.rate(.hard) } }
                             Button("掌握") { Task { await model.rate(.good) } }
                         }
+                        .buttonStyle(.bordered)
                     }
                 }
                 if model.receipt != nil { Button("撤销上次评分") { Task { await model.undo() } } }
@@ -189,7 +191,8 @@ private struct ContentView: View {
                 }.frame(maxWidth: .infinity, alignment: .leading).padding().background(.bar)
             }
         }
-        .task(id: profile) { await model.load(profile); model.foreground(phase == .active) }
-        .onChange(of: phase) { _, value in model.foreground(value == .active) }
+        .task(id: profile) { await model.load(profile) }
+        // A load can outlive a scene transition. Only the scene observer sets the live phase.
+        .onChange(of: phase, initial: true) { _, value in model.foreground(value == .active) }
     }
 }
