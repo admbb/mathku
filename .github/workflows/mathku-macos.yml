@@ -79,12 +79,14 @@ jobs:
       - name: Run iPad UI tests
         run: |
           set -o pipefail
+          arch=$(uname -m)
+          case "$arch" in arm64|x86_64) ;; *) echo "Unsupported runner architecture: $arch" >&2; exit 1 ;; esac
           device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for group in d["devices"].values() for x in group if x["name"].startswith("iPad") and x["isAvailable"]))')
-          echo "Simulator: $device" | tee evidence/ui-device.log
+          echo "Simulator: $device architecture: $arch" | tee evidence/ui-device.log
           xcodebuild -project Apps/Mathku/Mathku.xcodeproj -scheme Mathku \
-            -configuration Debug -destination "platform=iOS Simulator,id=$device" \
+            -configuration Debug -destination "platform=iOS Simulator,id=$device,arch=$arch" \
             -resultBundlePath "$PWD/evidence/ui-tests.xcresult" \
-            CODE_SIGNING_ALLOWED=NO test 2>&1 | tee evidence/ui-tests.log
+            "ARCHS=$arch" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO test 2>&1 | tee evidence/ui-tests.log
           xcrun xcresulttool get test-results summary --path evidence/ui-tests.xcresult --format json > evidence/ui-summary.json
           python3 -c 'import json; d=json.load(open("evidence/ui-summary.json")); assert d.get("totalTestCount", 0)>0 and d.get("failedTests", 0)==0, d'
       - name: Collect build and test evidence
