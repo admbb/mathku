@@ -21,10 +21,26 @@ final class MathkuUITests: XCTestCase {
 
     private func tap(_ label: String) {
         let element = app.buttons[label]
-        for _ in 0..<8 where !element.isHittable { app.swipeUp() }
-        if !element.isHittable { for _ in 0..<8 where !element.isHittable { app.swipeDown() } }
+        for _ in 0..<12 {
+            if element.isHittable { break }
+            app.swipeDown()
+        }
+        if !element.isHittable {
+            for _ in 0..<12 {
+                if element.isHittable { break }
+                app.swipeUp()
+            }
+        }
         XCTAssertTrue(element.waitForExistence(timeout: 5), "Missing \(label)")
+        XCTAssertTrue(element.isHittable, "Button not hittable: \(label)")
         element.tap()
+    }
+
+    private func expectClock(_ value: Int) {
+        let clock = app.staticTexts["test.clock"]
+        XCTAssertTrue(clock.waitForExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "label == %@", "测试时钟：\(value)"), evaluatedWith: clock)
+        waitForExpectations(timeout: 10)
     }
 
     private func check(_ text: String) {
@@ -52,16 +68,17 @@ final class MathkuUITests: XCTestCase {
         check("评分 2，版本 1")
         tap("复习解法 解法二（square）")
         tap("测试前台加5秒")
+        expectClock(105)
         tap("测试后台")
         tap("测试前台加5秒")
+        expectClock(110)
         tap("测试前台")
         tap("测试前台加9秒")
+        expectClock(119)
         tap("掌握")
         check("窗口未激活或尚未达到前台 15 秒")
         tap("测试前台加1秒")
-        let clock = app.staticTexts["test.clock"]
-        expectation(for: NSPredicate(format: "label == %@", "测试时钟：120"), evaluatedWith: clock)
-        waitForExpectations(timeout: 10)
+        expectClock(120)
         tap("掌握")
         check("评分 3，版本 1")
         check("有效评分：3")
