@@ -1,0 +1,56 @@
+name: Mathku Swift and iPad build
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record environment and discover scheme
+        run: |
+          mkdir -p evidence
+          {
+            git rev-parse HEAD
+            uname -m
+            sw_vers
+            xcodebuild -version
+            swift --version
+            xcodebuild -list -project Apps/Mathku/Mathku.xcodeproj
+            xcodebuild -showdestinations -project Apps/Mathku/Mathku.xcodeproj -scheme Mathku
+          } 2>&1 | tee evidence/environment.log
+      - name: Build MathkuKit and run Swift tests
+        run: |
+          swift build --package-path Packages/MathkuKit 2>&1 | tee evidence/build.log
+          swift test --package-path Packages/MathkuKit --xunit-output "$PWD/evidence/tests.xml" 2>&1 | tee evidence/tests.log
+          test -s evidence/tests.xml
+      - name: Compile unsigned simulator app
+        if: success() || failure()
+        run: |
+          mkdir -p evidence
+          xcodebuild -project Apps/Mathku/Mathku.xcodeproj -scheme Mathku \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$PWD/evidence/build.xcresult" \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee evidence/xcode.log
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/Mathku.app"
+          test -x "$app/Mathku"
+          ditto -c -k --keepParent "$app" evidence/Mathku-simulator.zip
+          (cd evidence && shasum -a 256 Mathku-simulator.zip > SHA256SUMS)
+      - name: Collect build and test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mathku-macOS-iPadSimulator-${{ runner.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
