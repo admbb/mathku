@@ -59,6 +59,9 @@ final class MathkuUITests: XCTestCase {
         tap("掌握")
         check("窗口未激活或尚未达到前台 15 秒")
         tap("测试前台加1秒")
+        let clock = app.staticTexts["test.clock"]
+        expectation(for: NSPredicate(format: "label == %@", "测试时钟：120"), evaluatedWith: clock)
+        waitForExpectations(timeout: 10)
         tap("掌握")
         check("评分 3，版本 1")
         check("有效评分：3")

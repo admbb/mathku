@@ -33,7 +33,7 @@ struct MathkuApp: App {
     private var lifecycleTask: Task<Void, Never>?
     #if DEBUG
     private let uiTesting = ProcessInfo.processInfo.arguments.contains("--ui-testing")
-    private var testTime: Double = 100
+    @Published private(set) var testTime: Double = 100
     private var diagnosticElapsed: Double = 0
     private var diagnosticStart: Double?
     private var diagnosticSequence = 0
@@ -182,12 +182,14 @@ private struct ContentView: View {
                 #if DEBUG
                 if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
                     Section("测试时钟") {
+                        Text("测试时钟：\(Int(model.testTime))").accessibilityIdentifier("test.clock")
                         Button("测试前台加5秒") { model.advanceTestTime(5) }
                         Button("测试前台加9秒") { model.advanceTestTime(9) }
                         Button("测试前台加1秒") { model.advanceTestTime(1) }
                         Button("测试后台") { model.foreground(false) }
                         Button("测试前台") { model.foreground(true) }
                     }
+                    .buttonStyle(.bordered)
                 }
                 #endif
                 Picker("档案", selection: $profile) { Text("甲").tag("learner_a"); Text("乙").tag("learner_b") }
