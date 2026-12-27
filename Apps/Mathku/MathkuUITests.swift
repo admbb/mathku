@@ -1,0 +1,73 @@
+import XCTest
+
+final class MathkuUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private var database: String!
+
+    override func setUp() {
+        continueAfterFailure = false
+        database = UUID().uuidString.lowercased()
+        launch(resetProfile: true)
+    }
+
+    private func launch(resetProfile: Bool = false) {
+        app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        if resetProfile { app.launchArguments.append("--ui-test-reset-profile") }
+        app.launchEnvironment["MATHKU_TEST_DB"] = database
+        app.launch()
+        XCTAssertTrue(app.staticTexts["折线的最短长度"].waitForExistence(timeout: 20))
+    }
+
+    private func tap(_ label: String) {
+        let element = app.buttons[label]
+        for _ in 0..<8 where !element.isHittable { app.swipeUp() }
+        if !element.isHittable { for _ in 0..<8 where !element.isHittable { app.swipeDown() } }
+        XCTAssertTrue(element.waitForExistence(timeout: 5), "Missing \(label)")
+        element.tap()
+    }
+
+    private func check(_ text: String) {
+        let item = app.staticTexts[text]
+        for _ in 0..<8 where !item.exists { app.swipeUp() }
+        XCTAssertTrue(item.waitForExistence(timeout: 10), "Missing \(text)")
+    }
+
+    func testReviewAndProfileIsolation() {
+        tap("复习整题")
+        check("卡片版本 0")
+        check("用含 $x$ 的式子表示 $PA+PB$，并写出 $x$ 的范围。")
+        check("求 $PA+PB$ 的最小值和此时点 $P$ 的坐标。")
+        tap("重来")
+        check("评分 1，版本 1")
+        tap("复习小问 p2")
+        tap("困难")
+        check("评分 2，版本 1")
+        tap("复习解法 解法二（square）")
+        tap("测试前台加5秒")
+        tap("测试后台")
+        tap("测试前台加5秒")
+        tap("测试前台")
+        tap("测试前台加9秒")
+        tap("掌握")
+        check("窗口未激活或尚未达到前台 15 秒")
+        tap("测试前台加1秒")
+        tap("掌握")
+        check("评分 3，版本 1")
+        check("有效评分：3")
+        tap("撤销上次评分")
+        check("已撤销，版本 2")
+        check("有效评分：2")
+        app.terminate()
+        launch()
+        check("有效评分：2")
+        let picker = app.pickers["档案"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 10))
+        picker.tap()
+        app.buttons["乙"].tap()
+        check("有效评分：0")
+        app.pickers["档案"].tap()
+        app.buttons["甲"].tap()
+        check("有效评分：2")
+    }
+}

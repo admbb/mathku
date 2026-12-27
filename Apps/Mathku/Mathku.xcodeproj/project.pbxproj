@@ -4,6 +4,17 @@
  classes = {};
  objectVersion = 56;
  objects = {
+  B00000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathkuUITests.swift; sourceTree = "<group>"; };
+  B00000000000000000000002 = {isa = PBXBuildFile; fileRef = B00000000000000000000001; };
+  B00000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = MathkuUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+  B00000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000002,); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000005 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000006 = {isa = PBXNativeTarget; buildConfigurationList = B00000000000000000000007; buildPhases = (B00000000000000000000004, B00000000000000000000005,); buildRules = (); dependencies = (B0000000000000000000000A,); name = MathkuUITests; productName = MathkuUITests; productReference = B00000000000000000000003; productType = "com.apple.product-type.bundle.ui-testing"; };
+  B00000000000000000000007 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000008, B00000000000000000000009,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  B00000000000000000000008 = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.mathku.app.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TEST_TARGET_NAME = Mathku; TARGETED_DEVICE_FAMILY = 2; }; name = Debug; };
+  B00000000000000000000009 = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.mathku.app.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TEST_TARGET_NAME = Mathku; TARGETED_DEVICE_FAMILY = 2; }; name = Release; };
+  B0000000000000000000000A = {isa = PBXTargetDependency; target = A0000000000000000000000D; targetProxy = B0000000000000000000000B; };
+  B0000000000000000000000B = {isa = PBXContainerItemProxy; containerPortal = A0000000000000000000000E; proxyType = 1; remoteGlobalIDString = A0000000000000000000000D; remoteInfo = Mathku; };
   A00000000000000000000001 = {isa = PBXBuildFile; fileRef = A00000000000000000000002; };
   A00000000000000000000003 = {isa = PBXBuildFile; productRef = A00000000000000000000004; };
   A00000000000000000000005 = {isa = PBXBuildFile; productRef = A00000000000000000000006; };
@@ -11,13 +22,13 @@
   A00000000000000000000017 = {isa = PBXBuildFile; productRef = A00000000000000000000019; };
   A00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathkuApp.swift; sourceTree = "<group>"; };
   A00000000000000000000007 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Mathku.app; sourceTree = BUILT_PRODUCTS_DIR; };
-  A00000000000000000000008 = {isa = PBXGroup; children = (A00000000000000000000002, A00000000000000000000009,); sourceTree = "<group>"; };
-  A00000000000000000000009 = {isa = PBXGroup; children = (A00000000000000000000007,); name = Products; sourceTree = "<group>"; };
+  A00000000000000000000008 = {isa = PBXGroup; children = (A00000000000000000000002, B00000000000000000000001, A00000000000000000000009,); sourceTree = "<group>"; };
+  A00000000000000000000009 = {isa = PBXGroup; children = (A00000000000000000000007, B00000000000000000000003,); name = Products; sourceTree = "<group>"; };
   A0000000000000000000000A = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001,); runOnlyForDeploymentPostprocessing = 0; };
   A0000000000000000000000B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000003, A00000000000000000000005, A00000000000000000000016, A00000000000000000000017,); runOnlyForDeploymentPostprocessing = 0; };
   A0000000000000000000000C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   A0000000000000000000000D = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000011; buildPhases = (A0000000000000000000000A, A0000000000000000000000B, A0000000000000000000000C,); buildRules = (); dependencies = (); name = Mathku; packageProductDependencies = (A00000000000000000000004, A00000000000000000000006, A00000000000000000000018, A00000000000000000000019,); productName = Mathku; productReference = A00000000000000000000007; productType = "com.apple.product-type.application"; };
-  A0000000000000000000000E = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1500; }; buildConfigurationList = A00000000000000000000010; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = A00000000000000000000008; packageReferences = (A0000000000000000000000F,); productRefGroup = A00000000000000000000009; projectDirPath = ""; projectRoot = ""; targets = (A0000000000000000000000D,); };
+  A0000000000000000000000E = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1500; TargetAttributes = {B00000000000000000000006 = {TestTargetID = A0000000000000000000000D; }; }; }; buildConfigurationList = A00000000000000000000010; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = A00000000000000000000008; packageReferences = (A0000000000000000000000F,); productRefGroup = A00000000000000000000009; projectDirPath = ""; projectRoot = ""; targets = (A0000000000000000000000D, B00000000000000000000006,); };
   A0000000000000000000000F = {isa = XCLocalSwiftPackageReference; relativePath = ../../Packages/MathkuKit; };
   A00000000000000000000004 = {isa = XCSwiftPackageProductDependency; package = A0000000000000000000000F; productName = Model; };
   A00000000000000000000006 = {isa = XCSwiftPackageProductDependency; package = A0000000000000000000000F; productName = Study; };
@@ -27,7 +38,7 @@
   A00000000000000000000011 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000014, A00000000000000000000015,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
   A00000000000000000000012 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; }; name = Debug; };
   A00000000000000000000013 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; }; name = Release; };
-  A00000000000000000000014 = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.mathku.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 2; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Debug; };
+  A00000000000000000000014 = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.mathku.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; TARGETED_DEVICE_FAMILY = 2; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Debug; };
   A00000000000000000000015 = {isa = XCBuildConfiguration; buildSettings = {GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = org.mathku.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 2; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Release; };
  };
  rootObject = A0000000000000000000000E;

@@ -6,6 +6,13 @@ import SQLiteStore
 
 @main
 struct MathkuApp: App {
+    init() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-reset-profile") {
+            UserDefaults.standard.set("learner_a", forKey: "mathku.profile")
+        }
+        #endif
+    }
     var body: some Scene {
         WindowGroup { ContentView() }
     }
@@ -24,17 +31,33 @@ struct MathkuApp: App {
     private var active = false
     private var generation = 0
     private var lifecycleTask: Task<Void, Never>?
+    #if DEBUG
+    private let uiTesting = ProcessInfo.processInfo.arguments.contains("--ui-testing")
+    private var testTime: Double = 100
+    func advanceTestTime(_ seconds: Double) { if uiTesting { testTime += seconds } }
+    #endif
+    private var now: Double {
+        #if DEBUG
+        if uiTesting { return testTime }
+        #endif
+        return ProcessInfo.processInfo.systemUptime
+    }
 
     func load(_ profile: String) async {
         generation += 1
         let currentGeneration = generation
         busy = true; catalog = nil; attempt = nil; receipt = nil; pending = nil; session = nil; store = nil
         do {
+            #if DEBUG
+            let testName = uiTesting ? ProcessInfo.processInfo.environment["MATHKU_TEST_DB"] : nil
+            #else
+            let testName: String? = nil
+            #endif
             let result = try await Task.detached { () throws -> (ReviewCatalog, SQLiteStudyStore, Int64) in
                 let catalog = try SeedDeck.load()
                 let dir = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                let store = try SQLiteStudyStore(url: dir.appendingPathComponent("review-v1.sqlite"), profile: StableID(profile)!)
+                let store = try SQLiteStudyStore(url: dir.appendingPathComponent(testName.map { "ui-test-\($0).sqlite" } ?? "review-v1.sqlite"), profile: StableID(profile)!)
                 return (catalog, store, try store.effectiveCount())
             }.value
             guard generation == currentGeneration else { return }
@@ -48,7 +71,7 @@ struct MathkuApp: App {
     func foreground(_ value: Bool) {
         active = value
         guard let session, let attempt else { return }
-        let instant = ProcessInfo.processInfo.systemUptime
+        let instant = now
         let previous = lifecycleTask
         lifecycleTask = Task {
             await previous?.value
@@ -63,7 +86,7 @@ struct MathkuApp: App {
             await lifecycleTask?.value
             let a = try await session.start(problem: problem.id, revision: problem.revision, focus: focus)
             attempt = a; receipt = nil; pending = nil
-            await session.foreground(a.id, active: active, at: ProcessInfo.processInfo.systemUptime)
+            await session.foreground(a.id, active: active, at: now)
             message = "卡片版本 \(a.card.version)"
         } catch { message = "无法开始：\(error)" }
     }
@@ -76,7 +99,7 @@ struct MathkuApp: App {
         pending = op
         do {
             await lifecycleTask?.value
-            let r = try await session.rate(attempt.id, rating, at: ProcessInfo.processInfo.systemUptime, occurredMs: op.ms, opId: op.id)
+            let r = try await session.rate(attempt.id, rating, at: now, occurredMs: op.ms, opId: op.id)
             receipt = r; self.attempt = nil; pending = nil
             message = "评分 \(r.command.rating.rawValue)，版本 \(r.version)"
             await refreshCount()
@@ -93,7 +116,7 @@ struct MathkuApp: App {
         do {
             let a = try await session.undo(receipt, occurredMs: Int64(Date().timeIntervalSince1970 * 1000))
             self.receipt = nil; attempt = a
-            await session.foreground(a.id, active: active, at: ProcessInfo.processInfo.systemUptime)
+            await session.foreground(a.id, active: active, at: now)
             message = "已撤销，版本 \(a.card.version)"
             await refreshCount()
         } catch { message = "撤销失败：\(error)" }
@@ -113,6 +136,17 @@ private struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+                    Section("测试时钟") {
+                        Button("测试前台加5秒") { model.advanceTestTime(5) }
+                        Button("测试前台加9秒") { model.advanceTestTime(9) }
+                        Button("测试前台加1秒") { model.advanceTestTime(1) }
+                        Button("测试后台") { model.foreground(false) }
+                        Button("测试前台") { model.foreground(true) }
+                    }
+                }
+                #endif
                 Picker("档案", selection: $profile) { Text("甲").tag("learner_a"); Text("乙").tag("learner_b") }
                 Text("有效评分：\(model.count)")
                 if let catalog = model.catalog {
