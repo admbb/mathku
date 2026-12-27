@@ -43,6 +43,13 @@ final class MathkuUITests: XCTestCase {
         waitForExpectations(timeout: 10)
     }
 
+    private func capture(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "mathku-" + name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
     private func check(_ text: String) {
         let item = app.staticTexts[text]
         for _ in 0..<8 where !item.exists { app.swipeUp() }
@@ -54,6 +61,7 @@ final class MathkuUITests: XCTestCase {
         check("卡片版本 0")
         check("用含 $x$ 的式子表示 $PA+PB$，并写出 $x$ 的范围。")
         check("求 $PA+PB$ 的最小值和此时点 $P$ 的坐标。")
+        capture("review")
         tap("重来")
         let status = app.staticTexts["review.status"]
         XCTAssertTrue(status.waitForExistence(timeout: 10))
@@ -77,24 +85,26 @@ final class MathkuUITests: XCTestCase {
         expectClock(119)
         tap("掌握")
         check("窗口未激活或尚未达到前台 15 秒")
+        capture("locked")
         tap("测试前台加1秒")
         expectClock(120)
         tap("掌握")
         check("评分 3，版本 1")
         check("有效评分：3")
+        capture("rated")
         tap("撤销上次评分")
         check("已撤销，版本 2")
         check("有效评分：2")
+        capture("undo")
         app.terminate()
         launch()
         check("有效评分：2")
-        let picker = app.pickers["档案"]
-        XCTAssertTrue(picker.waitForExistence(timeout: 10))
-        picker.tap()
-        app.buttons["乙"].tap()
+        capture("restart")
+        tap("乙")
         check("有效评分：0")
-        app.pickers["档案"].tap()
-        app.buttons["甲"].tap()
+        capture("profile-b")
+        tap("甲")
         check("有效评分：2")
+        capture("profile-a")
     }
 }

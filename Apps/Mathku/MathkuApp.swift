@@ -179,20 +179,8 @@ private struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
-                #if DEBUG
-                if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
-                    Section("测试时钟") {
-                        Text("测试时钟：\(Int(model.testTime))").accessibilityIdentifier("test.clock")
-                        Button("测试前台加5秒") { model.advanceTestTime(5) }
-                        Button("测试前台加9秒") { model.advanceTestTime(9) }
-                        Button("测试前台加1秒") { model.advanceTestTime(1) }
-                        Button("测试后台") { model.foreground(false) }
-                        Button("测试前台") { model.foreground(true) }
-                    }
-                    .buttonStyle(.bordered)
-                }
-                #endif
                 Picker("档案", selection: $profile) { Text("甲").tag("learner_a"); Text("乙").tag("learner_b") }
+                .pickerStyle(.segmented)
                 if let catalog = model.catalog {
                     ForEach(catalog.problems, id: \.id.value) { problem in
                         Section(problem.title) {
@@ -230,6 +218,18 @@ private struct ContentView: View {
             }.disabled(model.busy).navigationTitle("mathku")
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading) {
+                    #if DEBUG
+                    if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+                        Text("测试时钟：\(Int(model.testTime))").accessibilityIdentifier("test.clock")
+                        HStack {
+                            Button("测试前台加5秒") { model.advanceTestTime(5) }
+                            Button("测试前台加9秒") { model.advanceTestTime(9) }
+                            Button("测试前台加1秒") { model.advanceTestTime(1) }
+                            Button("测试后台") { model.foreground(false) }
+                            Button("测试前台") { model.foreground(true) }
+                        }.buttonStyle(.bordered).disabled(model.busy)
+                    }
+                    #endif
                     Text("有效评分：\(model.count)").accessibilityIdentifier("review.count")
                     Text(model.message).accessibilityIdentifier("review.status")
                 }.frame(maxWidth: .infinity, alignment: .leading).padding().background(.bar)

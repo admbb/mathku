@@ -126,11 +126,23 @@ jobs:
           cd evidence
           xcrun xcresulttool get test-results summary --path ui-tests.xcresult --format json > ui-summary.json
           xcrun xcresulttool get test-results tests --path ui-tests.xcresult --format json > ui-cases.json
+          xcrun xcresulttool export attachments --path ui-tests.xcresult --output-path checkpoints
           xcrun xcresulttool export diagnostics --path ui-tests.xcresult --output-path "$RUNNER_TEMP/diagnostics" || echo "::warning::Diagnostics export failed"
           grep -arh 'MATHKU_UI_DIAG seq=' "$RUNNER_TEMP/diagnostics" ui-tests.log | grep -aoE 'MATHKU_UI_DIAG seq=[0-9]+ event=[a-zA-Z0-9_]+ monotonic=[0-9.]+ foregroundElapsedMirror=[0-9.]+ active=[a-z]+ countCached=[0-9]+' > clock.log || true
           python3 - <<'PY'
           import hashlib, json, pathlib
           summary = json.load(open("ui-summary.json"))
+          manifest = json.load(open("checkpoints/manifest.json"))
+          required = {"review", "locked", "rated", "undo", "restart", "profile-b", "profile-a"}
+          for test in manifest:
+              for item in test["attachments"]:
+                  for key in sorted(required):
+                      if item["suggestedHumanReadableName"].startswith("mathku-" + key):
+                          path = pathlib.Path("checkpoints") / item["exportedFileName"]
+                          if path.stat().st_size > 0:
+                              required.remove(key)
+          if required:
+              raise SystemExit(f"Missing app checkpoints: {required}")
           shots = sorted(pathlib.Path("screenshots").glob("*.png"))
           with open("screenshots.sha256", "w") as manifest:
               for shot in shots:
