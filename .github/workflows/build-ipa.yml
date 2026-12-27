@@ -1,0 +1,62 @@
+name: Unsigned iPad Release
+"on":
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  unsigned-ipa:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build unsigned iPad device archive
+        shell: bash
+        run: |
+          xcodebuild -version
+          xcodebuild -project Apps/Mathku/Mathku.xcodeproj -scheme Mathku \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/Device" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          app="$RUNNER_TEMP/Device/Build/Products/Release-iphoneos/Mathku.app"
+          test -x "$app/Mathku"
+          test "$(plutil -extract DTPlatformName raw "$app/Info.plist")" = iphoneos
+          lipo "$app/Mathku" -verify_arch arm64
+          test ! -e "$app/embedded.mobileprovision"
+          test ! -e "$app/_CodeSignature"
+          if codesign -d "$app/Mathku" 2>/dev/null; then
+            echo "Unexpected signature on device executable" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/stage/Payload" unsigned
+          ditto "$app" "$RUNNER_TEMP/stage/Payload/Mathku.app"
+          ditto -c -k --norsrc --keepParent "$RUNNER_TEMP/stage/Payload" unsigned/Mathku-unsigned.ipa
+          cd unsigned
+          unzip -tq Mathku-unsigned.ipa
+          unzip -Z1 Mathku-unsigned.ipa > contents.txt
+          grep -Fx 'Payload/Mathku.app/Mathku' contents.txt
+          if grep -Eq '(^|/)(_CodeSignature|embedded.mobileprovision)(/|$)' contents.txt; then
+            echo "Unexpected signing material in IPA" >&2
+            exit 1
+          fi
+          unzip -q Mathku-unsigned.ipa -d "$RUNNER_TEMP/audit"
+          extracted="$RUNNER_TEMP/audit/Payload/Mathku.app"
+          cmp "$app/Mathku" "$extracted/Mathku"
+          cmp "$app/Info.plist" "$extracted/Info.plist"
+          test "$(lipo -archs "$extracted/Mathku")" = arm64
+          otool -l "$extracted/Mathku" > load-commands.txt
+          if grep -q LC_CODE_SIGNATURE load-commands.txt; then exit 1; fi
+          {
+            echo "commit=$GITHUB_SHA configuration=Release architecture=arm64 signature=absent"
+            plutil -p "$extracted/Info.plist"
+          } > audit.txt
+          shasum -a 256 Mathku-unsigned.ipa | tee SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          shasum -a 256 -c SHA256SUMS
+      - name: Upload unsigned device IPA and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Mathku-iPadOS-unsigned-arm64-${{ github.sha }}-${{ github.run_attempt }}
+          path: unsigned/
+          retention-days: 7
+          if-no-files-found: error
