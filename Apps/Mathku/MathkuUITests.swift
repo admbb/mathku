@@ -39,7 +39,14 @@ final class MathkuUITests: XCTestCase {
         check("用含 $x$ 的式子表示 $PA+PB$，并写出 $x$ 的范围。")
         check("求 $PA+PB$ 的最小值和此时点 $P$ 的坐标。")
         tap("重来")
-        check("评分 1，版本 1")
+        let status = app.staticTexts["review.status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        let receipt = NSPredicate(format: "label == %@", "评分 1，版本 1")
+        expectation(for: receipt, evaluatedWith: status)
+        waitForExpectations(timeout: 10)
+        let count = app.staticTexts["review.count"]
+        expectation(for: NSPredicate(format: "label == %@", "有效评分：1"), evaluatedWith: count)
+        waitForExpectations(timeout: 10)
         tap("复习小问 p2")
         tap("困难")
         check("评分 2，版本 1")
