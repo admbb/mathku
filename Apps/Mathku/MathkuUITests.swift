@@ -59,9 +59,15 @@ final class MathkuUITests: XCTestCase {
     func testReviewAndProfileIsolation() {
         tap("复习整题")
         check("卡片版本 0")
-        check("题眼与提示")
-        check("推导步骤")
-        check("完整解析")
+        let web = app.webViews.firstMatch
+        for name in ["题眼与提示", "推导步骤", "完整解析"] {
+            let disclosure = web.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+            XCTAssertTrue(disclosure.waitForExistence(timeout: 15), "Missing disclosure " + name)
+            if name == "完整解析" { disclosure.tap() }
+        }
+        XCTAssertTrue(web.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "由两点距离公式")).firstMatch.waitForExistence(timeout: 10))
         capture("review")
         let title = app.staticTexts["折线的最短长度"]
         let from = title.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))

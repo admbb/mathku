@@ -18,7 +18,7 @@ function selectMethod(i){
   $('layers').replaceChildren();
   [['题眼与提示',[solution.hint]],['推导步骤',solution.steps],['完整解析',[solution.proof,'易错点　'+solution.pitfall]]].forEach(([title,lines],j)=>{
     const row=add($('layers'),'details'),summary=add(row,'summary');
-    add(summary,'b','L'+(j+1));summary.append(title);
+    summary.setAttribute('aria-label',title);add(summary,'b','L'+(j+1));summary.append(title);
     lines.forEach(line=>add(row,'p',line));
   });
 }
@@ -26,6 +26,7 @@ function selectMethod(i){
 let token='',active=false;
 function study(focus,id){
   token=id;active=!!id;
+  $('paper').querySelector('aside').textContent=active?'← 左滑重来　 · 　右滑掌握 →':'本卡已评分，可撤销或继续下一张';
   $('parts').replaceChildren();
   const method=problem.solutions.findIndex(s=>s.id===focus);
   problem.parts.forEach((part,i)=>{
@@ -98,7 +99,7 @@ window.addEventListener('message',e=>{
 const paper=$('paper'),stamp=$('stamp');
 let start=null,delta=0;
 paper.onpointerdown=e=>{
-  if(!e.isPrimary||e.target.closest('button,summary,.math'))return;
+  if(!active||!e.isPrimary||e.target.closest('button,summary,.math'))return;
   start=[e.clientX,e.clientY,token];delta=0;
 };
 paper.onpointermove=e=>{
