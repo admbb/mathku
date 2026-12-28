@@ -19,7 +19,7 @@ svg{font:italic 21px Georgia;cursor:grab}
 #metric{justify-content:center;gap:32px;color:#676b63;font:19px Georgia}
 #metric b{font:500 18px ui-monospace,monospace;color:var(--green)}
 input{margin:8px 9% 12px;accent-color:#18796b;height:30px}
-article{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-width:0;padding:clamp(20px,3vw,52px);font:18px/1.95 "Songti SC","STSong","SimSun",serif;transition:transform .24s;scrollbar-width:thin}
+article{-webkit-user-select:none;user-select:none;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-width:0;padding:clamp(20px,3vw,52px);font:18px/1.95 "Songti SC","STSong","SimSun",serif;transition:transform .24s;scrollbar-width:thin}
 .tags,nav,.divider,summary,aside{font:14px/1.5 -apple-system,"Microsoft YaHei",sans-serif}
 .tags,aside{color:#77766e}
 strong{padding:5px 10px;border-radius:6px}
@@ -51,3 +51,9 @@ main.focus{display:block}
  article{font-size:17px;padding:20px}
 }
 @media(prefers-reduced-motion:reduce){article{transition:none}}
+.equation{display:block;margin:9px 0;padding:7px 12px;background:#f7f9f7;border-radius:8px}
+.equation .katex-display{margin:.35em 0;width:max-content;min-width:100%}
+details:last-child p:last-child{color:#935625;background:#fcf7ef;padding:9px 14px;border-radius:9px}
+@media(min-width:851px) and (orientation:portrait){
+ article{font-size:19px}#plane{max-height:64vh;margin:auto 0;width:100%}
+}

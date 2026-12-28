@@ -3,11 +3,24 @@ const $=id=>document.getElementById(id);
 const send=value=>window.webkit?.messageHandlers?.study?.postMessage(value);
 const add=(parent,tag,text='')=>{
   const el=document.createElement(tag);parent.append(el);
+  let afterDisplay=false;
   text.split('$').forEach((s,i)=>{
     if(i%2){
       const wrap=document.createElement('span');wrap.className='math';
-      katex.render(s,wrap,{trust:false,throwOnError:true});el.append(wrap);
-    }else el.append(s);
+      const block=s.length>27 && tag==='p';
+      afterDisplay=block;
+      if(block){
+        wrap.classList.add('equation');
+        const lines={
+          '(PA+PB)^2\\ge u^2+v^2+18+2(uv+9)=(u+v)^2+36=100':
+            String.raw`\begin{aligned}(PA+PB)^2&\ge u^2+v^2+18+2(uv+9)\\&=(u+v)^2+36\\&=100\end{aligned}`,
+          'PA+PB=PM+PB\\ge MB=\\sqrt{8^2+6^2}=10':
+            String.raw`\begin{aligned}PA+PB&=PM+PB\\&\ge MB=\sqrt{8^2+6^2}=10\end{aligned}`
+        };
+        s=lines[s]??s;
+      }
+      katex.render(s,wrap,{displayMode:block,trust:false,throwOnError:true});el.append(wrap);
+    }else el.append(afterDisplay?s.replace(/^[，。]/,''):s);
   });
   return el;
 };
@@ -27,6 +40,7 @@ let token='',active=false;
 function study(focus,id){
   token=id;active=!!id;
   $('paper').querySelector('aside').textContent=active?'← 左滑重来　 · 　右滑掌握 →':'本卡已评分，可撤销或继续下一张';
+  if(!active){stop();return;}
   $('parts').replaceChildren();
   const method=problem.solutions.findIndex(s=>s.id===focus);
   problem.parts.forEach((part,i)=>{
@@ -36,6 +50,7 @@ function study(focus,id){
     }
   });
   selectMethod(method>=0?method:focus==='p2'?1:0);
+  document.querySelector('main').classList.remove('focus');$('full').textContent='⛶ 全屏';
   $('paper').scrollTop=0;
   reset();
 }
