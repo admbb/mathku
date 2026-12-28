@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="katex.min.css"><link rel="stylesheet" href="desk.css">
+<title>Mathku · 折线的最短长度</title>
+<main>
+<section id="stage">
+<header><b><i></i><span id="engine">动态几何</span></b><button id="ggb">GeoGebra ↗</button></header>
+<div id="plane">
+<svg viewBox="0 0 520 410" aria-label="拖动线段 OE 上的点 P，观察折线长度">
+<defs><pattern id="grid" width="48" height="48" x="68" y="205" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#e7ebe8" stroke-width="1.3"/></pattern></defs>
+<rect width="520" height="410" fill="url(#grid)"/>
+<path d="M14 205H505l-8 -4m8 4l-8 4M68 392V12l-4 8m4 -8l4 8" stroke="#959f9b" fill="none"/>
+<text x="490" y="229">x</text><text x="44" y="26">y</text>
+<path d="M68 61V205H452V61" fill="none" stroke="#849792" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path id="area" fill="#1e907b" fill-opacity=".065"/>
+<g id="mirror" visibility="hidden"><path d="M68 205V349L452 61" stroke="#be843e" stroke-dasharray="6 5" fill="none" stroke-width="2"/>
+<path id="mp" stroke="#be843e" stroke-width="3"/><circle cx="68" cy="349" r="5" fill="#be843e"/><text x="39" y="366">M</text></g>
+<path id="line" stroke="#167c70" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+<g fill="#293d38"><circle cx="68" cy="61" r="5"/><circle cx="452" cy="61" r="5"/><circle cx="68" cy="205" r="4"/><circle cx="452" cy="205" r="4"/></g>
+<text x="43" y="52">A</text><text x="462" y="52">B</text><text x="42" y="230">O</text><text x="461" y="230">E</text>
+<g id="point"><circle r="21" fill="#ee8443" opacity=".15"/><circle r="9" fill="#dd7135" stroke="white" stroke-width="3"/><text x="-7" y="40" fill="#bf5620">P</text></g>
+</svg></div>
+<div id="metric"><span>𝑥 = <b id="xval"></b></span><span>𝑃𝐴 + 𝑃𝐵 = <b id="sum"></b></span></div>
+<input type="range" aria-label="动点横坐标" min="0" max="8" step=".01" value="2" id="slider">
+<footer><button id="play">▶ 播放</button><button id="reset">↺ 重置</button><button id="guide">辅助线</button><button id="full">⛶ 全屏</button></footer>
+</section>
+<article id="paper">
+<div class="tags"><strong>初中压轴</strong>　平面几何　 /　最值</div>
+<h1>折线的最短长度</h1>
+<div id="stem"></div><div id="parts"></div>
+<div class="divider">解题思路</div>
+<nav id="methods"></nav>
+<div id="layers"></div>
+<aside>← 左滑重来　 · 　右滑掌握 →</aside>
+</article>
+<output id="stamp"></output></main>
+<script src="katex.min.js"></script><script src="seed.js"></script><script src="desk.js"></script></html>

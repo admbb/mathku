@@ -4,6 +4,8 @@
  classes = {};
  objectVersion = 56;
  objects = {
+  C00000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = folder; path = Desk; sourceTree = "<group>"; };
+  C00000000000000000000002 = {isa = PBXBuildFile; fileRef = C00000000000000000000001; };
   B00000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathkuUITests.swift; sourceTree = "<group>"; };
   B00000000000000000000002 = {isa = PBXBuildFile; fileRef = B00000000000000000000001; };
   B00000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = MathkuUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -22,11 +24,11 @@
   A00000000000000000000017 = {isa = PBXBuildFile; productRef = A00000000000000000000019; };
   A00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathkuApp.swift; sourceTree = "<group>"; };
   A00000000000000000000007 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Mathku.app; sourceTree = BUILT_PRODUCTS_DIR; };
-  A00000000000000000000008 = {isa = PBXGroup; children = (A00000000000000000000002, B00000000000000000000001, A00000000000000000000009,); sourceTree = "<group>"; };
+  A00000000000000000000008 = {isa = PBXGroup; children = (C00000000000000000000001, A00000000000000000000002, B00000000000000000000001, A00000000000000000000009,); sourceTree = "<group>"; };
   A00000000000000000000009 = {isa = PBXGroup; children = (A00000000000000000000007, B00000000000000000000003,); name = Products; sourceTree = "<group>"; };
   A0000000000000000000000A = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001,); runOnlyForDeploymentPostprocessing = 0; };
   A0000000000000000000000B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000003, A00000000000000000000005, A00000000000000000000016, A00000000000000000000017,); runOnlyForDeploymentPostprocessing = 0; };
-  A0000000000000000000000C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A0000000000000000000000C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (C00000000000000000000002,); runOnlyForDeploymentPostprocessing = 0; };
   A0000000000000000000000D = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000011; buildPhases = (A0000000000000000000000A, A0000000000000000000000B, A0000000000000000000000C,); buildRules = (); dependencies = (); name = Mathku; packageProductDependencies = (A00000000000000000000004, A00000000000000000000006, A00000000000000000000018, A00000000000000000000019,); productName = Mathku; productReference = A00000000000000000000007; productType = "com.apple.product-type.application"; };
   A0000000000000000000000E = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1500; TargetAttributes = {B00000000000000000000006 = {TestTargetID = A0000000000000000000000D; }; }; }; buildConfigurationList = A00000000000000000000010; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = A00000000000000000000008; packageReferences = (A0000000000000000000000F,); productRefGroup = A00000000000000000000009; projectDirPath = ""; projectRoot = ""; targets = (A0000000000000000000000D, B00000000000000000000006,); };
   A0000000000000000000000F = {isa = XCLocalSwiftPackageReference; relativePath = ../../Packages/MathkuKit; };

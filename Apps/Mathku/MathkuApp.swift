@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 import Model
 import Study
 import FileExchange
@@ -74,7 +75,10 @@ struct MathkuApp: App {
             session = ReviewSession(catalog: result.0, store: result.1)
             message = "请选择题目和复习范围"
         } catch { if generation == currentGeneration { message = "加载失败：\(error)" } }
-        if generation == currentGeneration { busy = false }
+        if generation == currentGeneration {
+            busy = false
+            if let first = catalog?.problems.first { await start(first, .whole) }
+        }
     }
 
     func foreground(_ value: Bool) {
@@ -172,76 +176,168 @@ struct MathkuApp: App {
     }
 }
 
+private struct StudyDesk: UIViewRepresentable {
+    let attempt: Attempt?
+    let onSwipe: (String, Int) -> Void
+    @Binding var ready: Bool
+
+    final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+        var parent: StudyDesk
+        var loaded = false
+        var displayedID: String?
+        init(_ parent: StudyDesk) { self.parent = parent }
+
+        func update(_ view: WKWebView) {
+            let id = parent.attempt?.id.value ?? ""
+            guard loaded, displayedID != id else { return }
+            displayedID = id
+            let focus: String
+            switch parent.attempt?.card.target.focus {
+            case .part(let key), .solution(let key): focus = key.value
+            default: focus = "whole"
+            }
+            view.callAsyncJavaScript("study(focus,id)", arguments: ["focus": focus, "id": id],
+                                     in: nil, in: .page, completionHandler: nil)
+        }
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.frameInfo.isMainFrame, let view = message.webView,
+                  view.url?.isFileURL == true, view.url?.lastPathComponent == "index.html" else { return }
+            if message.body as? String == "ready" {
+                loaded = true
+                update(view)
+                parent.ready = true
+            } else if let body = message.body as? [String: Any], let id = body["id"] as? String,
+                      let rating = body["rating"] as? Int, rating == 1 || rating == 3 {
+                parent.onSwipe(id, rating)
+            }
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            parent.ready = false
+            loaded = false
+            displayedID = nil
+            webView.reload()
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        config.userContentController.add(context.coordinator, name: "study")
+        let view = WKWebView(frame: .zero, configuration: config)
+        view.navigationDelegate = context.coordinator
+        view.scrollView.isScrollEnabled = false
+        view.scrollView.contentInsetAdjustmentBehavior = .never
+        if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Desk") {
+            view.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        }
+        return view
+    }
+    func updateUIView(_ view: WKWebView, context: Context) {
+        context.coordinator.parent = self
+        context.coordinator.update(view)
+    }
+    static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "study")
+    }
+}
+
 private struct ContentView: View {
     @StateObject private var model = ReviewModel()
     @Environment(\.scenePhase) private var phase
     @AppStorage("mathku.profile") private var profile = "learner_a"
-    var body: some View {
-        NavigationStack {
-            List {
-                Picker("档案", selection: $profile) { Text("甲").tag("learner_a"); Text("乙").tag("learner_b") }
-                .pickerStyle(.segmented)
-                if let catalog = model.catalog {
-                    ForEach(catalog.problems, id: \.id.value) { problem in
-                        Section(problem.title) {
-                            Text(problem.stem)
-                            Button("复习整题") { Task { await model.start(problem, .whole) } }
-                            ForEach(problem.parts, id: \.id.value) { part in
-                                Button("复习小问 \(part.id.value)") { Task { await model.start(problem, .part(part.id)) } }
-                            }
-                            ForEach(problem.solutions, id: \.id.value) { solution in
-                                Button("复习解法 \(solution.label)（\(solution.id.value)）") { Task { await model.start(problem, .solution(solution.id)) } }
-                            }
-                        }
-                    }
-                }
-                if let a = model.attempt {
-                    Section("当前复习") {
-                        Text(a.problem.stem)
-                        ForEach(a.prompts, id: \.id.value) { Text($0.prompt) }
-                        if let scene = a.problem.scene { Text(scene.alt) }
-                        DisclosureGroup("完整解析") {
-                            ForEach(a.problem.parts, id: \.id.value) { Text($0.prompt) }
-                            ForEach(a.problem.solutions, id: \.id.value) { solution in
-                                VStack(alignment: .leading) { Text(solution.label).bold(); Text(solution.proof); Text(solution.pitfall) }
-                            }
-                        }
-                    }
-                }
-            }.disabled(model.busy).navigationTitle("mathku")
-            .safeAreaInset(edge: .bottom) {
-                VStack(alignment: .leading) {
-                    #if DEBUG
-                    if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
-                        Text("测试时钟：\(Int(model.testTime))").accessibilityIdentifier("test.clock")
-                        HStack {
-                            Button("测试前台加5秒") { model.advanceTestTime(5) }
-                            Button("测试前台加9秒") { model.advanceTestTime(9) }
-                            Button("测试前台加1秒") { model.advanceTestTime(1) }
-                            Button("测试后台") { model.foreground(false) }
-                            Button("测试前台") { model.foreground(true) }
-                        }.buttonStyle(.bordered).disabled(model.busy)
-                    }
-                    #endif
-                    if model.attempt != nil {
-                        HStack {
-                            Button("重来") { Task { await model.rate(.again) } }
-                            Button("困难") { Task { await model.rate(.hard) } }
-                            Button("掌握") { Task { await model.rate(.good) } }
-                        }
-                        .buttonStyle(.bordered)
-                        .disabled(model.busy)
-                    } else if model.receipt != nil {
-                        Button("撤销上次评分") { Task { await model.undo() } }
-                            .buttonStyle(.bordered).disabled(model.busy)
-                    }
-                    Text("有效评分：\(model.count)").accessibilityIdentifier("review.count")
-                    Text(model.message).accessibilityIdentifier("review.status")
-                }.frame(maxWidth: .infinity, alignment: .leading).padding().background(.bar)
+    @State private var ready = false
+    private let green = Color(red: 0.07, green: 0.42, blue: 0.37)
+
+    private func target(_ p: ReviewProblem, _ focus: Focus, _ title: String, _ label: String) -> some View {
+        Button(title) { Task { await model.start(p, focus) } }
+            .buttonStyle(.bordered)
+            .tint(model.attempt?.card.target.focus == focus ? green : .secondary)
+            .accessibilityLabel(Text(label))
+    }
+
+    private var header: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Image(systemName: "square.stack.3d.up.fill").foregroundStyle(green)
+                Text("压轴题斩").font(.title3.bold())
+                Spacer()
+                Text("有效评分：\(model.count)").font(.subheadline).accessibilityIdentifier("review.count")
+                Picker("档案", selection: $profile) {
+                    Text("甲").tag("learner_a")
+                    Text("乙").tag("learner_b")
+                }.pickerStyle(.segmented).frame(width: 104)
             }
+            if let p = model.catalog?.problems.first {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        target(p, .whole, "整题", "复习整题")
+                        ForEach(p.parts, id: \.id.value) { part in
+                            target(p, .part(part.id), "第" + String(part.id.value.dropFirst()) + "问", "复习小问 " + part.id.value)
+                        }
+                        ForEach(p.solutions, id: \.id.value) { sol in
+                            target(p, .solution(sol.id), ["distance":"距离公式", "mirror":"轴对称", "square":"代数法"][sol.id.value] ?? sol.label,
+                                   "复习解法 " + sol.label + "（" + sol.id.value + "）")
+                        }
+                    }
+                }
+            }
+        }.padding(.horizontal, 22).padding(.top, 8).disabled(model.busy)
+    }
+
+    private var controls: some View {
+        VStack(spacing: 6) {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+                HStack {
+                    Text("测试时钟：\(Int(model.testTime))").accessibilityIdentifier("test.clock")
+                    Button("测试前台加5秒") { model.advanceTestTime(5) }
+                    Button("测试前台加9秒") { model.advanceTestTime(9) }
+                    Button("测试前台加1秒") { model.advanceTestTime(1) }
+                    Button("测试后台") { model.foreground(false) }
+                    Button("测试前台") { model.foreground(true) }
+                }.font(.caption).buttonStyle(.bordered)
+            }
+            #endif
+            Text(model.message).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("review.status")
+            HStack(spacing: 14) {
+                if model.attempt != nil {
+                    Button("重来") { Task { await model.rate(.again) } }.tint(.red)
+                    Button("困难") { Task { await model.rate(.hard) } }.tint(.orange)
+                    Button("掌握") { Task { await model.rate(.good) } }.tint(green)
+                } else if model.receipt != nil {
+                    Button("撤销上次评分") { Task { await model.undo() } }.tint(.secondary)
+                    if let p = model.catalog?.problems.first {
+                        Button("下一张") { Task { await model.start(p, nextFocus(p)) } }.tint(green)
+                    }
+                }
+            }.buttonStyle(.borderedProminent).controlSize(.large)
+        }.padding(.bottom, 8).disabled(model.busy || !ready)
+    }
+
+    @State private var lastFocus = Focus.whole
+    private func nextFocus(_ p: ReviewProblem) -> Focus {
+        let choices: [Focus] = [.whole] + p.parts.map { .part($0.id) } + p.solutions.map { .solution($0.id) }
+        return choices[((choices.firstIndex(of: lastFocus) ?? 0) + 1) % choices.count]
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            StudyDesk(attempt: model.attempt, onSwipe: { id, value in
+                guard model.attempt?.id.value == id, !model.busy else { return }
+                Task { await model.rate(value == 1 ? .again : .good) }
+            }, ready: $ready)
+            .overlay { if !ready { ProgressView("正在排版") } }
+            controls
         }
+        .background(Color(red: 0.973, green: 0.969, blue: 0.957).ignoresSafeArea())
         .task(id: profile) { await model.load(profile) }
-        // A load can outlive a scene transition. Only the scene observer sets the live phase.
+        .onChange(of: model.attempt?.card.target.focus) { _, value in
+            if let value { lastFocus = value }
+        }
         .onChange(of: phase, initial: true) { _, value in model.foreground(value == .active) }
     }
 }

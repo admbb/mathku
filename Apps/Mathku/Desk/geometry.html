@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}</style><div id="ggb"></div>
+<script>
+function fail(){parent.postMessage('error','*')}
+function load(){
+ const params={appName:'classic',width:innerWidth,height:innerHeight,showToolBar:false,showMenuBar:false,
+ showAlgebraInput:false,enableShiftDragZoom:false,enableRightClick:false,showResetIcon:false,
+ showZoomButtons:false,language:'en',appletOnLoad(api){
+  try{
+   for(const cmd of ['O=(0,0)','E=(8,0)','A=(0,3)','B=(8,3)','s=Segment(O,E)','P=Point(s)','f=Segment(A,P)','g=Segment(P,B)','M=(0,-3)','n=Segment(M,B)','h=Segment(M,P)']){
+    if(!api.evalCommand(cmd))throw Error(cmd);
+   }
+   function resize(){
+    api.setSize(innerWidth,innerHeight);
+    const u=Math.min(innerWidth/11,innerHeight/8);
+    api.setCoordSystem(4-innerWidth/(2*u),4+innerWidth/(2*u),-innerHeight/(2*u),innerHeight/(2*u));
+   }
+   api.setPerspective('G');resize();window.onresize=resize;setTimeout(resize,400);
+   for(const id of ['O','E','A','B','M'])api.setFixed(id,true);
+   for(const id of ['s','f','g','h','n'])api.setLabelVisible(id,false);
+   for(const id of ['f','g'])api.setColor(id,22,124,112);
+   api.setColor('P',221,113,53);api.setPointSize('P',8);
+   let updating=false;
+   window.onpoint=()=>{if(!updating)parent.postMessage(api.getXcoord('P'),'*')};
+   api.registerObjectUpdateListener('P','onpoint');
+   window.onmessage=e=>{
+    if(e.source!==parent||!Number.isFinite(e.data.x))return;
+    updating=true;api.setCoords('P',e.data.x,0);
+    for(const id of ['M','n','h'])api.setVisible(id,e.data.guide);
+    updating=false;
+   };
+   document.addEventListener('pointerdown',()=>parent.postMessage('touch','*'),true);
+   parent.postMessage('ready','*');
+  }catch(e){console.error(e);fail()}
+ }};
+ new GGBApplet(params,true).inject('ggb');
+}
+</script><script src="https://www.geogebra.org/apps/deployggb.js" onload="load()" onerror="fail()"></script>

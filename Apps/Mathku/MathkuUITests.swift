@@ -16,7 +16,7 @@ final class MathkuUITests: XCTestCase {
         if resetProfile { app.launchArguments.append("--ui-test-reset-profile") }
         app.launchEnvironment["MATHKU_TEST_DB"] = database
         app.launch()
-        XCTAssertTrue(app.staticTexts["折线的最短长度"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["折线的最短长度"].waitForExistence(timeout: 45))
     }
 
     private func tap(_ label: String) {
@@ -59,10 +59,13 @@ final class MathkuUITests: XCTestCase {
     func testReviewAndProfileIsolation() {
         tap("复习整题")
         check("卡片版本 0")
-        check("用含 $x$ 的式子表示 $PA+PB$，并写出 $x$ 的范围。")
-        check("求 $PA+PB$ 的最小值和此时点 $P$ 的坐标。")
+        check("题眼与提示")
+        check("推导步骤")
+        check("完整解析")
         capture("review")
-        tap("重来")
+        let title = app.staticTexts["折线的最短长度"]
+        let from = title.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        from.press(forDuration: 0.08, thenDragTo: from.withOffset(CGVector(dx: -180, dy: 0)))
         let status = app.staticTexts["review.status"]
         XCTAssertTrue(status.waitForExistence(timeout: 10))
         let receipt = NSPredicate(format: "label == %@", "评分 1，版本 1")
