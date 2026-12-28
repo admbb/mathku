@@ -206,15 +206,8 @@ private struct ContentView: View {
                                 VStack(alignment: .leading) { Text(solution.label).bold(); Text(solution.proof); Text(solution.pitfall) }
                             }
                         }
-                        HStack {
-                            Button("重来") { Task { await model.rate(.again) } }
-                            Button("困难") { Task { await model.rate(.hard) } }
-                            Button("掌握") { Task { await model.rate(.good) } }
-                        }
-                        .buttonStyle(.bordered)
                     }
                 }
-                if model.receipt != nil { Button("撤销上次评分") { Task { await model.undo() } } }
             }.disabled(model.busy).navigationTitle("mathku")
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading) {
@@ -230,6 +223,18 @@ private struct ContentView: View {
                         }.buttonStyle(.bordered).disabled(model.busy)
                     }
                     #endif
+                    if model.attempt != nil {
+                        HStack {
+                            Button("重来") { Task { await model.rate(.again) } }
+                            Button("困难") { Task { await model.rate(.hard) } }
+                            Button("掌握") { Task { await model.rate(.good) } }
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(model.busy)
+                    } else if model.receipt != nil {
+                        Button("撤销上次评分") { Task { await model.undo() } }
+                            .buttonStyle(.bordered).disabled(model.busy)
+                    }
                     Text("有效评分：\(model.count)").accessibilityIdentifier("review.count")
                     Text(model.message).accessibilityIdentifier("review.status")
                 }.frame(maxWidth: .infinity, alignment: .leading).padding().background(.bar)
