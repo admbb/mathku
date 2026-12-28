@@ -24,9 +24,14 @@ public struct ReviewClock: Sendable {
 
     public func permits(_ rating: Rating, at instant: TimeIntervalValue) -> Bool {
         guard rating == .good, protectionEnabled else { return true }
-        guard instant.isFinite, instant >= 0 else { return false }
+        return remaining(at: instant) == 0
+    }
+
+    public func remaining(at instant: TimeIntervalValue) -> TimeIntervalValue {
+        guard protectionEnabled else { return 0 }
+        guard instant.isFinite, instant >= 0 else { return 15 }
         let current = foregroundStart.map { max(0, instant - $0) } ?? 0
-        return accumulated + current >= 15
+        return max(0, 15 - (accumulated + current))
     }
 }
 

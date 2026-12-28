@@ -60,6 +60,11 @@ public actor ReviewSession {
         }
     }
 
+    public func remaining(_ id: StableID, at seconds: Double) -> Double? {
+        guard current?.id == id else { return nil }
+        return clock.remaining(at: seconds)
+    }
+
     public func permits(_ id: StableID, _ rating: Rating, at seconds: Double) -> Bool {
         guard current?.id == id, let start = activeSince, seconds.isFinite, seconds >= start else { return false }
         return clock.permits(rating, at: seconds)

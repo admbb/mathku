@@ -101,18 +101,34 @@ struct MathkuApp: App {
         }
     }
 
-    func start(_ problem: ReviewProblem, _ focus: Focus) async {
+    @Published private(set) var remaining = 15
+
+    func observeCountdown(_ id: StableID) async {
         guard let session else { return }
+        while !Task.isCancelled, attempt?.id == id {
+            await lifecycleTask?.value
+            guard let seconds = await session.remaining(id, at: now),
+                  !Task.isCancelled, attempt?.id == id else { return }
+            let next = Int(ceil(seconds))
+            if remaining != next { remaining = next }
+            if next == 0 { return }
+            do { try await Task.sleep(for: .milliseconds(300)) }
+            catch { return }
+        }
+    }
+
+    func start(_ problem: ReviewProblem, _ focus: Focus) async {
+        guard let session, !busy else { return }
         busy = true; defer { busy = false }
         do {
             await lifecycleTask?.value
             let a = try await session.start(problem: problem.id, revision: problem.revision, focus: focus)
-            attempt = a; receipt = nil; pending = nil
+            remaining = 15; attempt = a; pending = nil
             #if DEBUG
             if uiTesting { diagnosticElapsed = 0; diagnosticStart = active ? testTime : nil; trace("attempt_start") }
             #endif
             await session.foreground(a.id, active: active, at: now)
-            message = "卡片版本 \(a.card.version)"
+            message = "正在复习"
         } catch { message = "无法开始：\(error)" }
     }
 
@@ -138,7 +154,8 @@ struct MathkuApp: App {
             #endif
             let r = try await session.rate(attempt.id, rating, at: now, occurredMs: op.ms, opId: op.id)
             receipt = r; self.attempt = nil; pending = nil
-            message = "评分 \(r.command.rating.rawValue)，版本 \(r.version)"
+            let label = rating == .again ? "重来" : (rating == .hard ? "困难" : "掌握")
+            message = "已记录 · " + label
             await refreshCount()
             #if DEBUG
             trace("rating_committed_count_refreshed")
@@ -155,16 +172,16 @@ struct MathkuApp: App {
     }
 
     func undo() async {
-        guard let session, let receipt else { return }
+        guard let session, let receipt, !busy else { return }
         busy = true; defer { busy = false }
         do {
             let a = try await session.undo(receipt, occurredMs: Int64(Date().timeIntervalSince1970 * 1000))
-            self.receipt = nil; attempt = a
+            self.receipt = nil; pending = nil; remaining = 15; attempt = a
             #if DEBUG
             if uiTesting { diagnosticElapsed = 0; diagnosticStart = active ? testTime : nil; trace("undo_attempt_start") }
             #endif
             await session.foreground(a.id, active: active, at: now)
-            message = "已撤销，版本 \(a.card.version)"
+            message = "已撤销，继续复习"
             await refreshCount()
         } catch { message = "撤销失败：\(error)" }
     }
@@ -287,6 +304,12 @@ private struct ContentView: View {
         }.padding(.horizontal, 22).padding(.top, 8).disabled(model.busy)
     }
 
+    private var undoButton: some View {
+        Button("撤销上次评分") { Task { await model.undo() } }
+            .keyboardShortcut("z", modifiers: .command)
+            .tint(.secondary)
+    }
+
     private var controls: some View {
         VStack(spacing: 6) {
             #if DEBUG
@@ -301,14 +324,23 @@ private struct ContentView: View {
                 }.font(.caption).buttonStyle(.bordered)
             }
             #endif
-            Text(model.message).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("review.status")
+            HStack(spacing: 12) {
+                Text(model.message).accessibilityIdentifier("review.status")
+                if model.attempt != nil {
+                    Text(model.remaining > 0 ? "掌握还需 \(model.remaining) 秒" : "可判掌握")
+                        .monospacedDigit().foregroundStyle(green)
+                }
+            }.font(.footnote).foregroundStyle(.secondary)
+            if model.attempt != nil && model.receipt != nil {
+                undoButton.font(.footnote)
+            }
             HStack(spacing: 14) {
                 if model.attempt != nil {
                     Button("重来") { Task { await model.rate(.again) } }.tint(.red)
                     Button("困难") { Task { await model.rate(.hard) } }.tint(.orange)
                     Button("掌握") { Task { await model.rate(.good) } }.tint(green)
                 } else if model.receipt != nil {
-                    Button("撤销上次评分") { Task { await model.undo() } }.tint(.secondary)
+                    undoButton
                     if let p = model.catalog?.problems.first {
                         Button("下一张") { Task { await model.start(p, nextFocus(p)) } }.tint(green)
                     }
@@ -327,17 +359,20 @@ private struct ContentView: View {
         VStack(spacing: 0) {
             header
             StudyDesk(attempt: model.attempt, onSwipe: { id, value in
-                guard model.attempt?.id.value == id, !model.busy else { return }
-                Task { await model.rate(value == 1 ? .again : .good) }
+                guard ready, model.attempt?.id.value == id, !model.busy else { return }
+                Task { if model.attempt?.id.value == id { await model.rate(value == 1 ? .again : .good) } }
             }, ready: $ready)
             .overlay { if !ready { ProgressView("正在排版") } }
             controls
         }
         .background(Color(red: 0.973, green: 0.969, blue: 0.957).ignoresSafeArea())
         .task(id: profile) { await model.load(profile) }
+        .task(id: model.attempt?.id) {
+            if let id = model.attempt?.id { await model.observeCountdown(id) }
+        }
         .onChange(of: model.attempt?.card.target.focus) { _, value in
             if let value { lastFocus = value }
         }
-        .onChange(of: phase, initial: true) { _, value in model.foreground(value == .active) }
+        .onChange(of: ready && phase == .active, initial: true) { _, value in model.foreground(value) }
     }
 }

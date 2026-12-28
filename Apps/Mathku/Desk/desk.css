@@ -57,3 +57,10 @@ details:last-child p:last-child{color:#935625;background:#fcf7ef;padding:9px 14p
 @media(min-width:851px) and (orientation:portrait){
  article{font-size:19px}#plane{max-height:64vh;margin:auto 0;width:100%}
 }
+#compare{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 12px;font-size:13px;color:#595c53}
+#compare button,#speed{font-size:13px;background:#eff5f1;color:var(--green);padding:9px}
+#difference{font-variant-numeric:tabular-nums}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:950px){footer{padding-inline:6px;gap:2px}footer button{padding-inline:6px}#play{min-width:64px}}
+@media(max-width:850px){#compare{margin:2px 0;font-size:12px;gap:4px}#compare button{padding:6px}main{grid-template-rows:50% 50%}}
+@media(max-height:550px) and (max-width:850px){main:not(.focus){overflow:auto;grid-template-rows:300px minmax(320px,1fr)}}

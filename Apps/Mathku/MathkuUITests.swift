@@ -58,7 +58,7 @@ final class MathkuUITests: XCTestCase {
 
     func testReviewAndProfileIsolation() {
         tap("复习整题")
-        check("卡片版本 0")
+        check("正在复习")
         let web = app.webViews.firstMatch
         for name in ["题眼与提示", "推导步骤", "完整解析"] {
             let disclosure = web.descendants(matching: .any)
@@ -74,7 +74,7 @@ final class MathkuUITests: XCTestCase {
         from.press(forDuration: 0.08, thenDragTo: from.withOffset(CGVector(dx: -180, dy: 0)))
         let status = app.staticTexts["review.status"]
         XCTAssertTrue(status.waitForExistence(timeout: 10))
-        let receipt = NSPredicate(format: "label == %@", "评分 1，版本 1")
+        let receipt = NSPredicate(format: "label == %@", "已记录 · 重来")
         expectation(for: receipt, evaluatedWith: status)
         waitForExpectations(timeout: 10)
         let count = app.staticTexts["review.count"]
@@ -82,7 +82,7 @@ final class MathkuUITests: XCTestCase {
         waitForExpectations(timeout: 10)
         tap("复习小问 p2")
         tap("困难")
-        check("评分 2，版本 1")
+        check("已记录 · 困难")
         tap("复习解法 解法二（square）")
         tap("测试前台加5秒")
         expectClock(105)
@@ -92,17 +92,21 @@ final class MathkuUITests: XCTestCase {
         tap("测试前台")
         tap("测试前台加9秒")
         expectClock(119)
+        check("掌握还需 1 秒")
         tap("掌握")
         check("窗口未激活或尚未达到前台 15 秒")
         capture("locked")
         tap("测试前台加1秒")
         expectClock(120)
+        check("可判掌握")
         tap("掌握")
-        check("评分 3，版本 1")
+        check("已记录 · 掌握")
         check("有效评分：3")
         capture("rated")
+        tap("下一张")
+        check("正在复习")
         tap("撤销上次评分")
-        check("已撤销，版本 2")
+        check("已撤销，继续复习")
         check("有效评分：2")
         capture("undo")
         app.terminate()

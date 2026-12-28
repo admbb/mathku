@@ -25,6 +25,20 @@ final class ReviewClockTests: XCTestCase {
         XCTAssertTrue(clock.permits(.good, at: 1005))
     }
 
+    func testCountdownPausesAndMatchesGate() {
+        var clock = ReviewClock()
+        XCTAssertEqual(clock.remaining(at: 99), 15)
+        clock.enterForeground(at: 100)
+        clock.leaveForeground(at: 104.25)
+        XCTAssertEqual(clock.remaining(at: 200), 10.75)
+        clock.enterForeground(at: 205)
+        XCTAssertEqual(clock.remaining(at: 215.5), 0.25)
+        XCTAssertFalse(clock.permits(.good, at: 215.5))
+        XCTAssertEqual(clock.remaining(at: 215.75), 0)
+        XCTAssertTrue(clock.permits(.good, at: 215.75))
+        XCTAssertEqual(ReviewClock(protectionEnabled: false).remaining(at: 0), 0)
+    }
+
     func testProtectionCanBeDisabled() {
         XCTAssertTrue(ReviewClock(protectionEnabled: false).permits(.good, at: 0))
     }
