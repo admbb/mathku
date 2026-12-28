@@ -160,7 +160,9 @@ function end(cancel){
   if(!cancel&&Math.abs(delta)>85&&active&&id===token)send({id,rating:delta>0?3:1});
 }
 paper.onpointerup=e=>end(e.pointerId!==start?.[3]);
-paper.onpointercancel=paper.onlostpointercapture=()=>end(true);
+paper.onpointercancel=()=>end(true);
+// Touch capture moves from the title to the article. Ignore loss on descendants.
+paper.onlostpointercapture=e=>{if(e.target===paper&&start?.[3]===e.pointerId)end(true)};
 window.addEventListener('blur',()=>end(true));
 document.addEventListener('pointerdown',e=>{if(!e.isPrimary)end(true)},true);
 study('whole','preview');
